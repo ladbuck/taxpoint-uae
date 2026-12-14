@@ -610,6 +610,11 @@ html{transition:background-color .3s}
 .palcard small{display:block;font-size:12px;color:var(--ink-3)}
 .brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:400px){.brand small{display:none}.chip{padding:0 9px}}
+@font-face{font-family:"Comic Neue";font-weight:400;font-style:normal;font-display:swap;src:url(/fonts/comic-neue-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Comic Neue";font-weight:700;font-style:normal;font-display:swap;src:url(/fonts/comic-neue-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Comic Neue";font-weight:400;font-style:italic;font-display:swap;src:url(/fonts/comic-neue-latin-400-italic.woff2) format("woff2")}
+:root[data-font="comic"]{--f-body:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive;--f-display:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive}
+:root[data-font="comic"] h1,:root[data-font="comic"] h2,:root[data-font="comic"] h3{letter-spacing:0}
 .fs-sample{font-size:var(--prose-fs);color:var(--ink-2);margin-top:8px}
 .modal .box2.wide{max-width:420px}
 </style>
@@ -682,7 +687,7 @@ const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none"
 
 /* ================= state, persistence, account sync ================= */
 const KEY = 'taxpoint-uae-v1';
-const fresh = () => ({ v: 1, u: 0, xp: 0, days: {}, streak: 0, bestStreak: 0, last: '', goal: 50, theme: 'auto', pal: 'gulf', fs: 'm', sound: true, calm: false,
+const fresh = () => ({ v: 1, u: 0, xp: 0, days: {}, streak: 0, bestStreak: 0, last: '', goal: 50, theme: 'auto', pal: 'gulf', fs: 'm', font: 'comic', sound: true, calm: false,
   ch: {}, q: {}, tf: {}, cl: {}, pr: {}, cs: {}, mk: {}, fc: {}, bd: {}, chain: 0, ans: 0, ok: 0, combo: 0, bestCombo: 0, lastCh: '' });
 function load() { for (const k of [KEY, KEY + '-bak']) { try { const j = JSON.parse(localStorage.getItem(k)); if (j && j.v === 1) return Object.assign(fresh(), j); } catch (e) {} } return fresh(); }
 let S = load();
@@ -1691,13 +1696,17 @@ after.progress = (v, anim) => {
     if (r.dataset.r === 'ask') box.innerHTML = `<p style="font-weight:700">Erase every chapter, answer, card and badge? This cannot be undone.</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-r="no">Keep my progress</button><button class="btn bad sm" data-r="yes">Erase</button></div>`;
     else if (r.dataset.r === 'no') refresh();
     else if (r.dataset.r === 'exp') { const blob = new Blob([JSON.stringify(S)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'taxpoint-backup-' + today() + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(`${ic('check')} Backup saved to your downloads`); }
-    else { const keep = { goal: S.goal, theme: S.theme, pal: S.pal, fs: S.fs, sound: S.sound, calm: S.calm }; S = Object.assign(fresh(), keep); save(); updateChips(); toast('Progress erased. Fresh start!'); refresh(); }
+    else { const keep = { goal: S.goal, theme: S.theme, pal: S.pal, fs: S.fs, font: S.font, sound: S.sound, calm: S.calm }; S = Object.assign(fresh(), keep); save(); updateChips(); toast('Progress erased. Fresh start!'); refresh(); }
   };
 };
 
 /* ================= actions, prefs, boot ================= */
-const APP_VER = '2026-12-14b';
+const APP_VER = '2026-12-14c';
 const NEWS = [
+  { v: '2026-12-14c', t: 'New font', items: [
+    'TaxPoint now uses <b>Comic Sans</b> throughout.',
+    'Prefer the old look? Switch back in the palette button → Font → <b>Classic</b>.'
+  ] },
   { v: '2026-12-14b', t: 'New look and themes', items: [
     '<b>Colour themes</b>: choose <b>Gulf</b> (teal) or <b>Desert Sand</b> (warm paper and gold). Each works in light and dark mode.',
     '<b>Text size</b>: Small to X-Large for comfortable reading in lessons.',
@@ -1758,6 +1767,7 @@ function appearHTML() {
   const cards = PALS.map(p => { const c = dk ? p.d : p.l; return `<button class="palcard" data-v="${p.id}" aria-pressed="${(S.pal || 'gulf') === p.id}"><span class="pv" style="background:${c[0]}"><span class="hd" style="background:${c[1]}"></span><span class="rw"><i style="background:${c[3]}"></i><i style="background:${c[2]}"></i><i style="background:${c[3]}"></i></span></span><span><b>${p.name}</b><small>${p.note}</small></span></button>`; }).join('');
   return `<div class="appear"><div><h4>Colour theme</h4><div class="palgrid seg-like" data-set="pal">${cards}</div></div>
     <div><h4>Mode</h4>${segA('theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], S.theme)}</div>
+    <div><h4>Font</h4>${segA('font', [['comic', 'Comic Sans'], ['classic', 'Classic']], S.font || 'comic')}</div>
     <div><h4>Text size</h4>${segA('fs', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'X-Large']], S.fs || 'm')}<p class="fs-sample">Input tax is recoverable when it is incurred for making taxable supplies.</p></div></div>`;
 }
 function setLook(k, v) { S[k] = v; applyPrefs(); save(); try { Snd.tick(); } catch (e) {} }
@@ -1779,7 +1789,7 @@ function applyPrefs() {
   if (S.theme === 'light' || S.theme === 'dark') { if (hostTheme === undefined) hostTheme = r.getAttribute('data-theme'); r.setAttribute('data-theme', S.theme); }
   else if (hostTheme !== undefined) { hostTheme ? r.setAttribute('data-theme', hostTheme) : r.removeAttribute('data-theme'); hostTheme = undefined; }
   r.classList.toggle('calm', !!S.calm);
-  r.setAttribute('data-pal', S.pal || 'gulf'); r.setAttribute('data-fs', S.fs || 'm');
+  r.setAttribute('data-pal', S.pal || 'gulf'); r.setAttribute('data-fs', S.fs || 'm'); r.setAttribute('data-font', S.font || 'comic');
   requestAnimationFrame(() => { const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', getComputedStyle(r).getPropertyValue('--paper').trim() || '#0E5866'); });
 }
 applyPrefs(); updateChips(); route();
