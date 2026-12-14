@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0E5866">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Fraunces:opsz,wght@9..144,600..800&family=JetBrains+Mono:wght@500;700;800&display=swap">
 <style>/* Layout: one phone-width column; a winding "route" map of chapters, full-screen lesson and quiz sheets slide over it; tab bar fixed at the bottom. */
 :root{
   --paper:#EEF3F2; --paper-2:#E2EBEA; --card:#FFFFFF; --ink:#0F2328; --ink-2:#4B5E62; --ink-3:#77898C; --line:#D3DEDD;
@@ -542,6 +542,76 @@ mark.g{background-image:linear-gradient(transparent 55%,var(--good-soft) 55%)}
 .slices.pop i{animation:popn .45s var(--spring) backwards}
 .chip[data-combo]{height:30px;font-size:13px}
 .q-meta .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===================== Appearance: colour themes, text size, layout polish ===================== */
+:root{--prose-fs:16.5px}
+:root[data-fs="s"]{--prose-fs:15px}
+:root[data-fs="l"]{--prose-fs:18px}
+:root[data-fs="xl"]{--prose-fs:19.5px}
+.prose{font-size:var(--prose-fs)}
+.prose table{font-size:calc(var(--prose-fs) - 2px)}
+
+/* Desert Sand: light */
+:root[data-pal="sand"]{
+  --paper:#F6EFE2; --paper-2:#ECE1CB; --card:#FFFBF3; --ink:#2B2118; --ink-2:#67574A; --ink-3:#958470; --line:#E3D5BC;
+  --gulf:#9A5B22; --gulf-ink:#FFF8EC; --gulf-soft:#F3E2CB; --saffron:#C98A1B; --saffron-ink:#2E1C00; --saffron-soft:#F6E6C2;
+  --good:#3F7D3A; --good-soft:#E1EED9; --bad:#B23A2E; --bad-soft:#F6DED8; --violet:#7A4E8F; --violet-soft:#EFE3F3;
+  --figure:#FFFFFF; --shadow:0 1px 2px rgba(70,45,15,.07),0 6px 18px rgba(70,45,15,.10); --scrim:rgba(40,25,10,.45);
+  --hl:#F5D77A; --hero:#7A4A1E; --hero-ink:#FFF6E6;
+  --f-display:"Fraunces",Georgia,"Times New Roman",serif;
+  color-scheme:light }
+/* Desert Sand: night */
+@media (prefers-color-scheme:dark){:root[data-pal="sand"]:not([data-theme="light"]){
+  --paper:#17120C; --paper-2:#211A12; --card:#271F16; --ink:#F2E8D8; --ink-2:#C2B29A; --ink-3:#8F806B; --line:#3A2F22;
+  --gulf:#E0A15E; --gulf-ink:#24160A; --gulf-soft:#3A2A18; --saffron:#E8B84E; --saffron-ink:#241700; --saffron-soft:#3B2D12;
+  --good:#7CC274; --good-soft:#1C2E18; --bad:#EE8577; --bad-soft:#3B1C17; --violet:#C9A4DB; --violet-soft:#2D2132;
+  --figure:#FBF6EC; --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.4); --scrim:rgba(0,0,0,.6);
+  --hl:#7A5A12; --hero:#4A2F17; --hero-ink:#FFF1DC; color-scheme:dark }}
+:root[data-pal="sand"][data-theme="dark"]{
+  --paper:#17120C; --paper-2:#211A12; --card:#271F16; --ink:#F2E8D8; --ink-2:#C2B29A; --ink-3:#8F806B; --line:#3A2F22;
+  --gulf:#E0A15E; --gulf-ink:#24160A; --gulf-soft:#3A2A18; --saffron:#E8B84E; --saffron-ink:#241700; --saffron-soft:#3B2D12;
+  --good:#7CC274; --good-soft:#1C2E18; --bad:#EE8577; --bad-soft:#3B1C17; --violet:#C9A4DB; --violet-soft:#2D2132;
+  --figure:#FBF6EC; --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.4); --scrim:rgba(0,0,0,.6);
+  --hl:#7A5A12; --hero:#4A2F17; --hero-ink:#FFF1DC; color-scheme:dark }
+html{transition:background-color .3s}
+
+/* Home: today card */
+.today{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:14px 16px;margin-top:8px}
+.ring b small.lbl{font:800 9px/1 var(--f-body);letter-spacing:.12em;color:var(--saffron);margin:0 0 3px}
+
+/* Home: part headers as cards with a progress bar */
+.part-head{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;margin:30px 0 8px;grid-template-columns:auto 1fr}
+.part-head h2{font-size:21px}
+.part-head p{font-size:13.5px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.part-head .part-meta{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:8px;font:700 12px/1 var(--f-mono);color:var(--ink-3)}
+.part-bar{flex:1;height:8px;border-radius:9px;background:var(--paper-2);overflow:hidden}
+.part-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--gulf),var(--saffron))}
+
+/* Tab bar: pill behind the active icon */
+.tab[aria-current="page"] svg{background:var(--gulf-soft);border-radius:999px;width:56px;height:30px;padding:3px 16px;box-sizing:border-box}
+.tab[aria-current="page"]::before{display:none}
+.tab svg{transition:background-color .25s}
+
+/* Top bar theme button */
+.themebtn{color:var(--gulf)}
+
+/* Appearance panel */
+.appear{display:grid;gap:16px;width:100%;text-align:left}
+.appear h4{font:700 13px/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.palgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.palcard{border-radius:16px;padding:10px;border:2px solid var(--line);background:var(--card);text-align:left;display:grid;gap:8px;transition:border-color .2s,transform .2s}
+.palcard[aria-pressed="true"]{border-color:var(--gulf);box-shadow:0 0 0 3px color-mix(in srgb,var(--gulf) 22%,transparent)}
+.palcard:active{transform:scale(.97)}
+.palcard .pv{height:64px;border-radius:11px;position:relative;overflow:hidden;display:grid;grid-template-rows:22px 1fr;padding:7px;gap:6px}
+.palcard .pv .hd{border-radius:7px}
+.palcard .pv .rw{display:flex;gap:5px}
+.palcard .pv .rw i{flex:1;border-radius:6px}
+.palcard b{font:700 14px/1.2 var(--f-display)}
+.palcard small{display:block;font-size:12px;color:var(--ink-3)}
+.brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:400px){.brand small{display:none}.chip{padding:0 9px}}
+.fs-sample{font-size:var(--prose-fs);color:var(--ink-2);margin-top:8px}
+.modal .box2.wide{max-width:420px}
 </style>
 </head><body>
 <header class="topbar"><div class="wrap">
@@ -551,6 +621,7 @@ mark.g{background-image:linear-gradient(transparent 55%,var(--good-soft) 55%)}
   </a>
   <span class="chip flame off" id="streakChip" title="Day streak"></span>
   <span class="chip xp" id="xpChip" title="Experience points"></span>
+  <button class="iconbtn themebtn" data-act="look" aria-label="Appearance: colour theme and text size" title="Appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.2" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg></button>
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" aria-label="Sections"><div class="in" id="tabs"></div></nav>
@@ -611,7 +682,7 @@ const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none"
 
 /* ================= state, persistence, account sync ================= */
 const KEY = 'taxpoint-uae-v1';
-const fresh = () => ({ v: 1, u: 0, xp: 0, days: {}, streak: 0, bestStreak: 0, last: '', goal: 50, theme: 'auto', sound: true, calm: false,
+const fresh = () => ({ v: 1, u: 0, xp: 0, days: {}, streak: 0, bestStreak: 0, last: '', goal: 50, theme: 'auto', pal: 'gulf', fs: 'm', sound: true, calm: false,
   ch: {}, q: {}, tf: {}, cl: {}, pr: {}, cs: {}, mk: {}, fc: {}, bd: {}, chain: 0, ans: 0, ok: 0, combo: 0, bestCombo: 0, lastCh: '' });
 function load() { for (const k of [KEY, KEY + '-bak']) { try { const j = JSON.parse(localStorage.getItem(k)); if (j && j.v === 1) return Object.assign(fresh(), j); } catch (e) {} } return fresh(); }
 let S = load();
@@ -971,7 +1042,7 @@ function vLearn() {
   D.parts.forEach(p => {
     if (p.chapters.every(c => CH[c].kind === 'appendix')) return;
     const done = p.chapters.filter(c => S.ch[c] && S.ch[c].d).length;
-    routes += `<div class="part-head"><div class="part-badge">${p.no.replace('PART ', '')}</div><h2>${p.title}</h2><p>${done}/${p.chapters.length} filed · ${p.desc}</p></div><div class="route"><svg class="trail" aria-hidden="true"></svg>`;
+    routes += `<div class="part-head"><div class="part-badge">${p.no.replace('PART ', '')}</div><h2>${p.title}</h2><p>${p.desc}</p><div class="part-meta"><div class="part-bar"><i style="width:${Math.round(done / p.chapters.length * 100)}%"></i></div>${done}/${p.chapters.length} filed</div></div><div class="route"><svg class="trail" aria-hidden="true"></svg>`;
     p.chapters.forEach((c, k) => {
       const ch = CH[c], f = chFrac(c), isDone = f >= 1, isCur = c === cur;
       const off = Math.round(34 + 34 * Math.sin(k * 0.95 - 1.2));
@@ -987,7 +1058,7 @@ function vLearn() {
   const shelf = APPX.map(c => { const ch = CH[c]; return `<button class="refcard" data-act="ch" data-arg="${c}"><span class="k">${ch.num}</span><b>${ch.title}</b></button>`; }).join('');
   return `<section class="wrap">
     <div class="today">
-      <div class="ring">${ringSVG(td / S.goal, 78, 9)}<b>${td}<small>/ ${S.goal} XP</small></b></div>
+      <div class="ring">${ringSVG(td / S.goal, 78, 9)}<b><small class="lbl">TODAY</small>${td}<small>/ ${S.goal} XP</small></b></div>
       <div><div class="eyebrow">${greeting()}</div><h1 style="font-size:23px;margin-top:4px">Level ${lv} · ${lvTitle(lv)}</h1><p class="muted" style="font-size:14px;margin-top:2px">${fmt(lvMin(lv + 1) - S.xp, 0)} XP to level ${lv + 1} · ${doneCount()}/33 chapters filed</p></div>
     </div>
     ${cont}
@@ -1594,7 +1665,7 @@ function vProgress() {
     <div class="sec-title"><h2>Settings</h2></div>
     <div class="panel">
       <div class="setting"><span>Daily goal</span>${seg('goal', [[20, '20 XP'], [50, '50 XP'], [100, '100 XP'], [150, '150 XP']], S.goal)}</div>
-      <div class="setting"><span>Theme</span>${seg('theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], S.theme)}</div>
+      <div class="setting"><span>Appearance</span>${appearHTML()}</div>
       <div class="setting"><span>Sound effects</span>${seg('sound', [['true', 'On'], ['false', 'Off']], S.sound)}</div>
       <div class="setting"><span>Animations</span>${seg('calm', [['false', 'Full'], ['true', 'Calm']], S.calm)}</div>
       <div class="setting"><div class="syncline" id="syncLine"><i class="${Sync.ref ? 'on' : ''}"></i>${Sync.ref ? 'Progress saved to your account, so it follows you across devices.' : 'Progress saved on this device.'}</div></div>
@@ -1608,6 +1679,7 @@ after.progress = (v, anim) => {
   if (imp) imp.onchange = () => { const f = imp.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || j.v !== 1) throw 0; S = Object.assign(fresh(), j); save(); persistNow(); applyPrefs(); updateChips(); toast(`${ic('check')} Progress restored`); refresh(); }).catch(() => toast('That file is not a TaxPoint backup.')); };
   if (anim) $$('[data-cu]', v).forEach(b => countUp(b, +b.dataset.cu, 900));
   v.onclick = e => {
+    const pc = e.target.closest('.palcard'); if (pc) { setLook('pal', pc.dataset.v); refresh(); return; }
     const b = e.target.closest('.seg[data-set] button');
     if (b) {
       const k = b.parentElement.dataset.set, raw = b.dataset.v;
@@ -1619,13 +1691,19 @@ after.progress = (v, anim) => {
     if (r.dataset.r === 'ask') box.innerHTML = `<p style="font-weight:700">Erase every chapter, answer, card and badge? This cannot be undone.</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-r="no">Keep my progress</button><button class="btn bad sm" data-r="yes">Erase</button></div>`;
     else if (r.dataset.r === 'no') refresh();
     else if (r.dataset.r === 'exp') { const blob = new Blob([JSON.stringify(S)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'taxpoint-backup-' + today() + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(`${ic('check')} Backup saved to your downloads`); }
-    else { const keep = { goal: S.goal, theme: S.theme, sound: S.sound, calm: S.calm }; S = Object.assign(fresh(), keep); save(); updateChips(); toast('Progress erased. Fresh start!'); refresh(); }
+    else { const keep = { goal: S.goal, theme: S.theme, pal: S.pal, fs: S.fs, sound: S.sound, calm: S.calm }; S = Object.assign(fresh(), keep); save(); updateChips(); toast('Progress erased. Fresh start!'); refresh(); }
   };
 };
 
 /* ================= actions, prefs, boot ================= */
-const APP_VER = '2026-12-14';
+const APP_VER = '2026-12-14b';
 const NEWS = [
+  { v: '2026-12-14b', t: 'New look and themes', items: [
+    '<b>Colour themes</b>: choose <b>Gulf</b> (teal) or <b>Desert Sand</b> (warm paper and gold). Each works in light and dark mode.',
+    '<b>Text size</b>: Small to X-Large for comfortable reading in lessons.',
+    'Tap the <b>palette button</b> at the top, or go to Progress → Appearance.',
+    'Cleaner home page: a Today card, part cards with progress bars, and a highlighted tab bar.'
+  ] },
   { v: '2026-12-14', t: 'December 2026 update', items: [
     'Law updated to <b>14 December 2026</b>.',
     '<b>Cash and input VAT</b> (Ch 12): from 1 Jan 2027 no recovery on cash-paid supplies above AED 100,000 each or AED 1m in 12 months (MD 256/2026).',
@@ -1658,6 +1736,7 @@ const ACT = {
   ch: a => goLesson(a),
   about: () => openAbout(),
   news: () => showNews(true),
+  look: () => openLook(),
   set: a => { const s = D.sets.find(x => x.no === +a); runQuiz({ title: `Set ${s.no} · ${s.title}`, items: s.ids.map(mItem) }); },
   review: () => { const k = dueKeys().slice(0, 12).map(keyItem).filter(Boolean); if (!k.length) return toast(`${ic('check')} Nothing to review yet. Try Mixed 10.`); runQuiz({ title: 'Smart review', items: k }); },
   mixed: () => { const ids = Object.keys(D.mcq); const un = shuffle(ids.filter(i => !S.q['m' + i])), seen = shuffle(ids.filter(i => S.q['m' + i])); runQuiz({ title: 'Mixed 10', items: un.concat(seen).slice(0, 10).map(mItem) }); },
@@ -1668,14 +1747,43 @@ const ACT = {
   mock: a => openMock(a),
   final: () => runQuiz({ title: 'Final check · Appendix D', items: D.appd.map((_, i) => dItem(i)), extra: { label: `${ic('pen')} Try the 3 longer exercises`, fn: openLonger } })
 };
+const PALS = [
+  { id: 'gulf', name: 'Gulf', note: 'Teal and saffron', l: ['#EEF3F2', '#0E5866', '#EE9B2E', '#FFFFFF'], d: ['#0A1517', '#5CC0CB', '#F4AC48', '#13252A'] },
+  { id: 'sand', name: 'Desert Sand', note: 'Warm paper and gold', l: ['#F6EFE2', '#7A4A1E', '#C98A1B', '#FFFBF3'], d: ['#17120C', '#E0A15E', '#E8B84E', '#271F16'] }
+];
+const segA = (k, opts, cur) => `<div class="seg" role="group" data-set="${k}">${opts.map(([v, l]) => `<button aria-pressed="${String(v) === String(cur)}" data-v="${v}">${l}</button>`).join('')}</div>`;
+function isDark() { return S.theme === 'dark' || (S.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); }
+function appearHTML() {
+  const dk = isDark();
+  const cards = PALS.map(p => { const c = dk ? p.d : p.l; return `<button class="palcard" data-v="${p.id}" aria-pressed="${(S.pal || 'gulf') === p.id}"><span class="pv" style="background:${c[0]}"><span class="hd" style="background:${c[1]}"></span><span class="rw"><i style="background:${c[3]}"></i><i style="background:${c[2]}"></i><i style="background:${c[3]}"></i></span></span><span><b>${p.name}</b><small>${p.note}</small></span></button>`; }).join('');
+  return `<div class="appear"><div><h4>Colour theme</h4><div class="palgrid seg-like" data-set="pal">${cards}</div></div>
+    <div><h4>Mode</h4>${segA('theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], S.theme)}</div>
+    <div><h4>Text size</h4>${segA('fs', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'X-Large']], S.fs || 'm')}<p class="fs-sample">Input tax is recoverable when it is incurred for making taxable supplies.</p></div></div>`;
+}
+function setLook(k, v) { S[k] = v; applyPrefs(); save(); try { Snd.tick(); } catch (e) {} }
+function openLook() {
+  if ($('.modal')) return;
+  const m = h(`<div class="modal" role="dialog" aria-modal="true" aria-label="Appearance"><div class="box2 wide" style="max-height:86vh;overflow:auto"><div class="eyebrow">Appearance</div><h2 style="font-size:24px">Make it yours</h2><div class="look-body" style="width:100%">${appearHTML()}</div><button class="btn sf wide" data-done>Done</button></div></div>`);
+  document.body.append(m);
+  const close = () => { m.remove(); refresh(); setTimeout(gestureArm, 0); };
+  m.onclick = e => {
+    if (e.target === m || e.target.closest('[data-done]')) return close();
+    const pc = e.target.closest('.palcard'); if (pc) { setLook('pal', pc.dataset.v); $('.look-body', m).innerHTML = appearHTML(); return; }
+    const b = e.target.closest('.seg[data-set] button');
+    if (b) { setLook(b.parentElement.dataset.set, b.dataset.v); $('.look-body', m).innerHTML = appearHTML(); }
+  };
+}
 let hostTheme;
 function applyPrefs() {
   const r = document.documentElement;
   if (S.theme === 'light' || S.theme === 'dark') { if (hostTheme === undefined) hostTheme = r.getAttribute('data-theme'); r.setAttribute('data-theme', S.theme); }
   else if (hostTheme !== undefined) { hostTheme ? r.setAttribute('data-theme', hostTheme) : r.removeAttribute('data-theme'); hostTheme = undefined; }
   r.classList.toggle('calm', !!S.calm);
+  r.setAttribute('data-pal', S.pal || 'gulf'); r.setAttribute('data-fs', S.fs || 'm');
+  requestAnimationFrame(() => { const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', getComputedStyle(r).getPropertyValue('--paper').trim() || '#0E5866'); });
 }
 applyPrefs(); updateChips(); route();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyPrefs()); } catch (e) {}
 try { history.replaceState({ tpRoot: 1 }, ''); } catch (e) {} guardPending = true;
 Sync.init();
 checkNews();

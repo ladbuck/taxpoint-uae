@@ -1,5 +1,5 @@
 /* TaxPoint offline support: network first, cached copy when offline. */
-var CACHE = "taxpoint-2026-12-14c";
+var CACHE = "taxpoint-2026-12-14d";
 var CORE = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-192.png", "/icon-maskable-512.png", "/apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
