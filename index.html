@@ -817,13 +817,16 @@ function route() {
 }
 function closeAll() { for (let i = SHEETS.length - 1; i >= 0; i--) SHEETS[i].close(true); }
 addEventListener('hashchange', route);
-let quitting = false;
-function armGuard() { try { history.pushState({ tpGuard: 1 }, ''); } catch (e) {} }
+let quitting = false, guardPending = false;
+function armGuard() { const ua = navigator.userActivation; if (ua && !ua.isActive) { guardPending = true; return; } guardPending = false; try { history.pushState({ tpGuard: 1 }, ''); } catch (e) {} }
+function gestureArm() { if (guardPending && history.state && history.state.tpRoot && !$('.modal')) { guardPending = false; try { history.pushState({ tpGuard: 1 }, ''); } catch (e) {} } }
+['click', 'pointerup', 'touchend', 'keydown'].forEach(t => addEventListener(t, gestureArm, true));
 function askQuit() {
   if ($('.modal')) return;
   const m = h(`<div class="modal" role="dialog" aria-modal="true" aria-label="Quit TaxPoint"><div class="box2"><div class="lvl" style="font-size:30px;transform:none;background:var(--gulf);color:var(--gulf-ink)">?</div><h2 style="font-size:24px">Quit TaxPoint?</h2><p class="muted">Your progress is saved. You can pick up right where you left off.</p><div class="row" style="width:100%"><button class="btn ghost" style="flex:1" data-q="stay">Keep studying</button><button class="btn bad" style="flex:1" data-q="quit">Quit</button></div></div></div>`);
   document.body.append(m); buzz(15);
   m.onclick = e => { const b = e.target.closest('[data-q]'); if (!b && e.target !== m) return; m.remove();
+    if (b && b.dataset.q === 'stay') setTimeout(gestureArm, 0);
     if (b && b.dataset.q === 'quit') { persistNow(); quitting = true; history.back(); setTimeout(() => { try { window.close(); } catch (e) {} }, 150); } };
 }
 addEventListener('popstate', e => {
@@ -988,7 +991,7 @@ function vLearn() {
     ${routes}
     <div class="sec-title"><h2>Reference shelf</h2><span class="eyebrow">Appendices</span></div>
     <div class="refgrid">${shelf}</div>
-    <div class="panel" style="margin-top:22px;display:grid;gap:10px"><p class="small">${ic('info')} Content comes from your study notes and question bank (law as at 14 December 2026). Rules change, so confirm anything you rely on at <b>tax.gov.ae</b>.</p><button class="btn ghost sm" data-act="about">About these notes</button></div>
+    <div class="panel" style="margin-top:22px;display:grid;gap:10px"><p class="small">${ic('info')} Content comes from your study notes and question bank (law as at 14 December 2026). Rules change, so confirm anything you rely on at <b>tax.gov.ae</b>.</p><div class="row" style="gap:8px"><button class="btn ghost sm" style="flex:1" data-act="about">About these notes</button><button class="btn ghost sm" style="flex:1" data-act="news">What's new</button></div></div>
   </section>`;
 }
 after.learn = v => { requestAnimationFrame(drawTrails); animRings(v); };
@@ -1618,9 +1621,40 @@ after.progress = (v, anim) => {
 };
 
 /* ================= actions, prefs, boot ================= */
+const APP_VER = '2026-12-14';
+const NEWS = [
+  { v: '2026-12-14', t: 'December 2026 update', items: [
+    'Law updated to <b>14 December 2026</b>.',
+    '<b>Cash and input VAT</b> (Ch 12): from 1 Jan 2027 no recovery on cash-paid supplies above AED 100,000 each or AED 1m in 12 months (MD 256/2026).',
+    '<b>Tax Procedures Law</b> changes from 10 Nov 2026 (Ch 29): VDs for overstated tax, estimated assessments fixed for new information within 6 months, 5-business-day payment orders.',
+    '<b>E-invoicing</b> (Ch 30–31): new penalties under CD 173/2026 with an AED 50,000 cap, the TIN identifier and the 14 Business Days rule.',
+    '<b>VAT Directives 6–8</b>: total-loss insurance (Ch 5), vending machines (Ch 6), Musataha (Ch 15).',
+    '<b>Corporate Tax</b>: exemption applications (Ch 19), anti-abuse and transitional rules (Ch 22), the 75% loss-transfer test (Ch 23), APAs (Ch 25), Top-up Tax guides (Ch 26).',
+    '<b>19 new questions</b> in Practice → Set 14, plus new true/false and deadline drills.',
+    'The back button now asks before closing the app.'
+  ] }
+];
+function showNews(all) {
+  if ($('.modal')) return;
+  let seen = ''; try { seen = localStorage.getItem('taxpoint-seen-ver') || ''; } catch (e) {}
+  let list = all ? NEWS : NEWS.filter(n => n.v > seen); if (!list.length) list = NEWS.slice(0, 1);
+  const body = list.map(n => `<div style="text-align:left;width:100%"><div class="eyebrow">${n.v}</div><h3 style="margin:2px 0 8px">${n.t}</h3><ul style="margin:0;padding-left:18px;display:grid;gap:7px">${n.items.map(i => `<li class="small">${i}</li>`).join('')}</ul></div>`).join('');
+  const m = h(`<div class="modal" role="dialog" aria-modal="true" aria-label="What's new"><div class="box2" style="max-height:82vh;overflow:auto"><div class="eyebrow">What's new</div><h2 style="font-size:24px">TaxPoint has been updated</h2>${body}<button class="btn sf wide">Got it</button></div></div>`);
+  document.body.append(m);
+  const close = () => { m.remove(); try { localStorage.setItem('taxpoint-seen-ver', APP_VER); } catch (e) {} setTimeout(gestureArm, 0); };
+  $('button', m).onclick = close; m.onclick = e => { if (e.target === m) close(); };
+}
+function checkNews() {
+  let seen = ''; try { seen = localStorage.getItem('taxpoint-seen-ver') || ''; } catch (e) { return; }
+  if (seen === APP_VER) return;
+  const used = S.xp > 0 || Object.keys(S.ch).length > 0;
+  if (!used) { try { localStorage.setItem('taxpoint-seen-ver', APP_VER); } catch (e) {} return; }
+  setTimeout(() => showNews(false), 700);
+}
 const ACT = {
   ch: a => goLesson(a),
   about: () => openAbout(),
+  news: () => showNews(true),
   set: a => { const s = D.sets.find(x => x.no === +a); runQuiz({ title: `Set ${s.no} · ${s.title}`, items: s.ids.map(mItem) }); },
   review: () => { const k = dueKeys().slice(0, 12).map(keyItem).filter(Boolean); if (!k.length) return toast(`${ic('check')} Nothing to review yet. Try Mixed 10.`); runQuiz({ title: 'Smart review', items: k }); },
   mixed: () => { const ids = Object.keys(D.mcq); const un = shuffle(ids.filter(i => !S.q['m' + i])), seen = shuffle(ids.filter(i => S.q['m' + i])); runQuiz({ title: 'Mixed 10', items: un.concat(seen).slice(0, 10).map(mItem) }); },
@@ -1641,6 +1675,7 @@ function applyPrefs() {
 applyPrefs(); updateChips(); route();
 try { history.replaceState({ tpRoot: 1 }, ''); } catch (e) {} armGuard();
 Sync.init();
+checkNews();
 })();
 </script>
 
