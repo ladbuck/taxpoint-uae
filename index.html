@@ -819,7 +819,7 @@ function closeAll() { for (let i = SHEETS.length - 1; i >= 0; i--) SHEETS[i].clo
 addEventListener('hashchange', route);
 let quitting = false, guardPending = false;
 function armGuard() { const ua = navigator.userActivation; if (ua && !ua.isActive) { guardPending = true; return; } guardPending = false; try { history.pushState({ tpGuard: 1 }, ''); } catch (e) {} }
-function gestureArm() { if (guardPending && history.state && history.state.tpRoot && !$('.modal')) { guardPending = false; try { history.pushState({ tpGuard: 1 }, ''); } catch (e) {} } }
+function gestureArm(e) { if (e && e.isTrusted === false) return; if (guardPending && history.state && history.state.tpRoot && !$('.modal')) { guardPending = false; try { history.pushState({ tpGuard: 1 }, ''); } catch (e) {} } }
 ['click', 'pointerup', 'touchend', 'keydown'].forEach(t => addEventListener(t, gestureArm, true));
 function askQuit() {
   if ($('.modal')) return;
@@ -1673,7 +1673,7 @@ function applyPrefs() {
   r.classList.toggle('calm', !!S.calm);
 }
 applyPrefs(); updateChips(); route();
-try { history.replaceState({ tpRoot: 1 }, ''); } catch (e) {} armGuard();
+try { history.replaceState({ tpRoot: 1 }, ''); } catch (e) {} guardPending = true;
 Sync.init();
 checkNews();
 })();
